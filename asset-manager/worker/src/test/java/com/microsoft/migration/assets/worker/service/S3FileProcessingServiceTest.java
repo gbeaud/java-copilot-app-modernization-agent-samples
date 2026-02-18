@@ -48,8 +48,8 @@ public class S3FileProcessingServiceTest {
     @BeforeEach
     void setUp() {
         ReflectionTestUtils.setField(s3FileProcessingService, "containerName", containerName);
-        when(blobServiceClient.getBlobContainerClient(anyString())).thenReturn(blobContainerClient);
-        when(blobContainerClient.getBlobClient(anyString())).thenReturn(blobClient);
+        lenient().when(blobServiceClient.getBlobContainerClient(anyString())).thenReturn(blobContainerClient);
+        lenient().when(blobContainerClient.getBlobClient(anyString())).thenReturn(blobClient);
     }
 
     @Test
