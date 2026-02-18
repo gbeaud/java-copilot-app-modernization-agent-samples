@@ -11,6 +11,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobServiceClient;
+import com.azure.storage.blob.specialized.BlobInputStream;
 
 import java.io.ByteArrayInputStream;
 import java.nio.file.Files;
@@ -64,8 +65,7 @@ public class S3FileProcessingServiceTest {
     void downloadOriginalCopiesFileFromBlob() throws Exception {
         // Arrange
         Path tempFile = Files.createTempFile("download-", ".tmp");
-        byte[] testData = "test content".getBytes();
-        ByteArrayInputStream mockInputStream = new ByteArrayInputStream(testData);
+        BlobInputStream mockInputStream = mock(BlobInputStream.class);
 
         when(blobClient.openInputStream()).thenReturn(mockInputStream);
 
