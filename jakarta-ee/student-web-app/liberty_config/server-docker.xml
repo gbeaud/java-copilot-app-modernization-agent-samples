@@ -24,7 +24,7 @@
         from="noreply@example.com"
         port="25"
         transportProtocol="smtp"
-        mailSessionID="SendGridMailSession" password="changeit" user="user"/>
+        mailSessionID="SendGridMailSession" password="${env.MAIL_PASSWORD}" user="user"/>
 
     <applicationMonitor updateTrigger="mbean"/>
 

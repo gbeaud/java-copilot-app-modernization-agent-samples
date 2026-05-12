@@ -1,0 +1,18 @@
+{
+  "azure-aws-config-region-02000": "bare/aws-region-configuration-to-azure",
+  "azure-password-01000": "plaintext-credential-to-azure-keyvault",
+  "spring-boot-to-azure-restricted-config-01000": "bare/spring-migration",
+  "azure-database-microsoft-oracle-07000": "oracle-to-postgresql",
+  "azure-database-mysql-01000": "mi-mysql-spring",
+  "azure-database-postgresql-02000": "mi-postgresql-spring",
+  "azure-message-queue-config-rabbitmq-01000": "amqp-rabbitmq-servicebus",
+  "azure-database-microsoft-sql-03000": "mi-azuresql-spring",
+  "openliberty-database-00004": "bare/openliberty-migration/openliberty-database",
+  "azure-aws-config-s3-03000": "s3-to-azure-blob-storage",
+  "localhost-jdbc-00002": "bare/local-resource-access",
+  "localhost-00004": "bare/local-resource-access",
+  "logging-0002": "log-to-console",
+  "mail-00000": "javax.email-send-to-azure-communication-service-email",
+  "azure-java-version-02000": "java-version-upgrade",
+  "ant-build-tool-00001": "ant-project-to-maven-project"
+}
