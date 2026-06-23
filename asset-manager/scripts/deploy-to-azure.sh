@@ -270,7 +270,7 @@ echo "AcrPull role assigned."
 # Create Dockerfiles for both modules
 echo "Creating Dockerfile for web module..."
 cat > web/Dockerfile << EOF
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 COPY target/*.jar app.jar
 EXPOSE 8080
@@ -284,7 +284,7 @@ echo "Web module Dockerfile created."
 
 echo "Creating Dockerfile for worker module..."
 cat > worker/Dockerfile << EOF
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 COPY target/*.jar app.jar
 ENTRYPOINT ["java", "-jar", "app.jar"]
