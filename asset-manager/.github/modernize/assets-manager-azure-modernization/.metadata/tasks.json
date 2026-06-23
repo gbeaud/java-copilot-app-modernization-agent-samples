@@ -1,0 +1,182 @@
+{
+  "$schema": "../../assessment/engines/../../../../node_modules/.bin/tasks-schema.json",
+  "description": "Tasks template for modernization plan. Generate this file alongside plan.md to track individual migration tasks.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-java-springboot",
+      "description": "Upgrade the runtime and frameworks to the latest supported versions. Addresses issues: Java Version Upgrade, Framework Upgrade (Spring Framework), Framework Upgrade (Spring Boot), Jakarta Migration (Jakarta Persistence), Deprecated APIs.",
+      "reason": "The project currently targets Java 8 with Spring Boot 2.x (javax.* namespace). Subsequent Azure migration tasks depend on a modern, supported runtime and the jakarta.* namespace. This single upgrade task covers the JDK, Spring Framework, Spring Boot, Jakarta EE namespace migration, and deprecated API remediation, because these are hierarchical and a Spring Boot major upgrade already includes the lower-level upgrades.",
+      "requirements": "Upgrade Java from 8 to 25 and Spring Boot from 2.x to 4.x (Spring Framework 7.x), performing the upgrade incrementally through supported intermediate versions (8 -> 11 -> 17 -> 21 -> 25). Migrate the Jakarta EE namespace from javax.* to jakarta.* (including Jakarta Persistence). Remediate deprecated and removed APIs surfaced during the upgrade. Preserve existing application behavior across the web and worker modules. The project must build and all existing unit tests must pass after the upgrade.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-migration-s3-to-azure-blob-storage",
+      "description": "Migrate object storage from AWS S3 to Azure Blob Storage. Addresses issues: Storage Migration (AWS S3).",
+      "reason": "The application uses the AWS S3 SDK for object storage, which is not an Azure-native service. Migrating to Azure Blob Storage enables a fully Azure-hosted architecture.",
+      "requirements": "Replace AWS S3 SDK usage with Azure Blob Storage. Migrate bucket/container operations, object upload/download, and access handling to the Azure Blob Storage equivalents. Use Managed Identity for authentication. Preserve existing storage behavior in the web and worker modules. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-springboot"],
+      "kbId": "s3-to-azure-blob-storage",
+      "skills": [
+        { "name": "migration-s3-to-azure-blob-storage", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-migration-amqp-rabbitmq-servicebus",
+      "description": "Migrate messaging from RabbitMQ (Spring AMQP) to Azure Service Bus. Addresses issues: Messaging Service Migration (Spring AMQP RabbitMQ).",
+      "reason": "The application uses RabbitMQ via Spring AMQP for asynchronous image-processing messages between the web and worker modules. Azure Service Bus is the managed Azure equivalent.",
+      "requirements": "Replace Spring AMQP RabbitMQ dependencies, connection configuration, message producers, and consumers with Azure Service Bus via Spring Messaging. Map RabbitMQ exchanges/queues to Service Bus equivalents. Use Managed Identity for authentication. Preserve existing message flow between the web and worker modules. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-springboot"],
+      "kbId": "amqp-rabbitmq-servicebus",
+      "skills": [
+        { "name": "migration-amqp-rabbitmq-servicebus", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-migration-mi-postgresql",
+      "description": "Secure Azure Database for PostgreSQL with Managed Identity. Addresses issues: Database Migration (PostgreSQL).",
+      "reason": "The application connects to PostgreSQL using password-based authentication. Moving to Azure Database for PostgreSQL with Managed Identity removes stored database credentials and enables passwordless, secure connectivity.",
+      "requirements": "Migrate the datasource configuration from password-based authentication to Azure Managed Identity for Azure Database for PostgreSQL. Add the required Spring Cloud Azure dependencies and update datasource settings for passwordless authentication. Preserve existing persistence behavior. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-springboot"],
+      "kbId": "mi-postgresql",
+      "skills": [
+        { "name": "migration-mi-postgresql", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "005-transform-migration-plaintext-credential-to-azure-keyvault",
+      "description": "Migrate plaintext credentials to Azure Key Vault. Addresses issues: Local Credential.",
+      "reason": "The application stores credentials in plaintext (e.g., in configuration). Centralizing them in Azure Key Vault provides secure storage and retrieval.",
+      "requirements": "Identify plaintext credentials (passwords, secrets, API keys, connection strings, tokens) in source and configuration, and migrate them to Azure Key Vault for secure storage and retrieval. Use Managed Identity to access Key Vault. Preserve existing application behavior. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-springboot"],
+      "kbId": "plaintext-credential-to-azure-keyvault",
+      "skills": [
+        { "name": "migration-plaintext-credential-to-azure-keyvault", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "006-transform-migration-local-files-to-mounted-azure-storage",
+      "description": "Migrate local file system access to mounted Azure Storage File Share paths. Addresses issues: File System Management (Local File System).",
+      "reason": "The application reads and writes to the local file system, which is not durable or shared in a cloud-hosted environment. Mounting Azure Storage File Share provides durable, shared storage compatible with container hosting.",
+      "requirements": "Migrate local file system read/write operations to use mounted Azure Storage File Share paths (rooted at ${AZURE_MOUNT_PATH:/mnt/azure}). Externalize the file storage location via configuration. Preserve existing file-handling behavior in the web and worker modules. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-springboot"],
+      "kbId": "local-files-to-mounted-azure-storage",
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "007-transform-region-configuration",
+      "description": "Migrate AWS region configuration to Azure region configuration. Addresses issues: Region Configuration (AWS Region Configuration).",
+      "reason": "The application contains AWS region configuration tied to AWS services. After migrating to Azure services, region configuration must use Azure conventions.",
+      "requirements": "Replace AWS region configuration with the equivalent Azure region configuration for the migrated Azure services. Externalize region values via configuration. Preserve existing behavior. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-springboot"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "008-transform-local-resource-access",
+      "description": "Migrate local resource (localhost) access to Azure. Addresses issues: Local Resource Access (Localhost).",
+      "reason": "The application references localhost-based resources that will not be reachable once hosted on Azure. These must point to the corresponding Azure-hosted services.",
+      "requirements": "Replace hardcoded localhost resource access with configurable endpoints that resolve to the corresponding Azure-hosted services. Externalize endpoint values via configuration. Preserve existing behavior. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-springboot"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "009-transform-remove-hardcoded-credentials",
+      "description": "Remove hardcoded credentials from source and configuration. Addresses issues: Hardcoded Credential.",
+      "reason": "Hardcoded credentials in source or configuration are a security risk and block secure cloud deployment. They must be removed in favor of secure, externalized secret management.",
+      "requirements": "Remove hardcoded credentials from source code and configuration files. Replace them with secure references resolved at runtime (e.g., Azure Key Vault references or environment configuration) using Managed Identity where applicable. Preserve existing behavior. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-springboot"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "010-security-cve-cwe",
+      "description": "Scan and remediate CVE vulnerabilities in dependencies and address selected CWE weaknesses. Addresses issues: CVE remediation and CWE scans (CWE-22, CWE-23, CWE-36, CWE-99, CWE-259, CWE-434, CWE-662, CWE-778, CWE-798, CWE-820, CWE-821).",
+      "reason": "The modernized application must be free of known dependency vulnerabilities and selected common weakness patterns before deployment.",
+      "requirements": "Scan all project dependencies for known CVEs and upgrade vulnerable dependencies to the minimum patched version. If a CVE fix requires a major version upgrade, document the affected dependency, current version, upgraded major version, and breaking-change risk. Additionally, scan for and remediate the selected CWE weaknesses: CWE-22, CWE-23, CWE-36, CWE-99, CWE-259, CWE-434, CWE-662, CWE-778, CWE-798, CWE-820, CWE-821. Verify that the project builds and all tests pass after remediation.",
+      "dependencies": [
+        "002-transform-migration-s3-to-azure-blob-storage",
+        "003-transform-migration-amqp-rabbitmq-servicebus",
+        "004-transform-migration-mi-postgresql",
+        "005-transform-migration-plaintext-credential-to-azure-keyvault",
+        "006-transform-migration-local-files-to-mounted-azure-storage",
+        "007-transform-region-configuration",
+        "008-transform-local-resource-access",
+        "009-transform-remove-hardcoded-credentials"
+      ],
+      "skills": [
+        { "name": "validate-cves-and-fix", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "containerization",
+      "id": "011-containerization",
+      "description": "Containerize the Java application for container readiness. Addresses issues: Containerization.",
+      "reason": "Container readiness is required to host the modernized web and worker modules on Azure container platforms (Azure Container Apps or AKS).",
+      "requirements": "Create Dockerfiles for the web and worker modules so the application can run inside containers. Ensure configuration (storage mount path, service endpoints, credentials) is supplied via environment variables/configuration at runtime. The container images must build successfully.",
+      "dependencies": ["010-security-cve-cwe"],
+      "kbId": "containerization-copilot-agent",
+      "dockerfilePath": "web/Dockerfile, worker/Dockerfile (to be created)"
+    }
+  ],
+  "metadata": {
+    "planName": "Assets Manager Azure Modernization",
+    "projectName": "assets-manager-parent",
+    "language": "java",
+    "createdAt": "2026-06-22T09:50:00Z",
+    "version": "1.0"
+  }
+}
